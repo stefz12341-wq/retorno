@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iI6LqCR48SSw6sUMi5LhhdNk8IQv1z9/O+KDK06kWYs='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>A Máquina · retorno da autorização</title>
+</head>
+<body style="font-family:sans-serif;background:#1c1830;color:#f4efe2;padding:32px;max-width:640px">
+<h1>A Máquina</h1>
+<p id="msg">Esta página só serve pra autorização da A Máquina.</p>
+<div id="caixa" hidden>
+<textarea id="linha" readonly rows="4" style="width:100%"></textarea>
+<button id="copiar" type="button">Copiar</button>
+</div>
+<script>
+(function () {
+  "use strict";
+  var DESTINO = "http://127.0.0.1:8765/receber";
+  var q = new URLSearchParams(window.location.search);
+  var code = q.get("code") || "", state = q.get("state") || "", erro = q.get("error") || "";
+  history.replaceState(null, "", window.location.pathname);
+  var msg = document.getElementById("msg"), caixa = document.getElementById("caixa"), linha = document.getElementById("linha"), botao = document.getElementById("copiar");
+  var CODE_OK = /^[^\s<>"'`\\]{10,4096}$/, STATE_OK = /^[A-Za-z0-9_-]{20,128}$/;
+  if (erro) { msg.textContent = "A autorização foi cancelada. Nada foi enviado. Pode fechar esta aba."; return; }
+  if (!CODE_OK.test(code) || !STATE_OK.test(state)) { msg.textContent = "Esta página só serve pra autorização da A Máquina. Nada a fazer aqui."; return; }
+  var p = new URLSearchParams(); p.set("code", code); p.set("state", state);
+  msg.textContent = "Mandando a autorização pro teu computador…";
+  setTimeout(function () {
+    msg.textContent = "Se a Máquina não confirmou: copia a linha abaixo, cola no arquivo codigo.txt da pasta .config/a-maquina e salva. Não cola no chat.";
+    linha.value = p.toString(); caixa.hidden = false;
+    botao.addEventListener("click", function () { linha.select(); if (navigator.clipboard) navigator.clipboard.writeText(linha.value); });
+  }, 4000);
+  window.location.replace(DESTINO + "?" + p.toString());
+})();</script>
+</body>
+</html>
